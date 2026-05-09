@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PULSE SMP</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #080202;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Barlow', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  canvas#rain {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(8,2,2,0.05) 0%, rgba(8,2,2,0.72) 100%);
+    z-index: 1;
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .eyebrow {
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    font-size: 0.78rem;
+    letter-spacing: 0.45em;
+    color: rgba(255, 120, 100, 0.5);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 0.2s;
+  }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(7rem, 20vw, 16rem);
+    color: #fff;
+    letter-spacing: 0.04em;
+    line-height: 0.88;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 0.5s;
+    text-shadow:
+      0 0 60px rgba(220, 40, 40, 0.4),
+      0 0 180px rgba(180, 20, 20, 0.2);
+  }
+
+  .subtitle {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    letter-spacing: 0.55em;
+    color: rgba(255, 100, 80, 0.65);
+    margin-top: 0.3rem;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 0.8s;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(220, 60, 50, 0.6), transparent);
+    margin: 2.2rem auto;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 1s;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    animation: fadeUp 1.2s ease forwards;
+    opacity: 0;
+    animation-delay: 1.2s;
+  }
+
+  .btn {
+    display: inline-block;
+    font-family: 'Barlow', sans-serif;
+    font-weight: 500;
+    font-size: 0.72rem;
+    letter-spacing: 0.38em;
+    text-transform: uppercase;
+    color: rgba(255, 190, 180, 0.88);
+    text-decoration: none;
+    border: 1px solid rgba(200, 50, 40, 0.38);
+    padding: 0.9rem 2rem;
+    position: relative;
+    transition: all 0.35s ease;
+    overflow: hidden;
+    background: rgba(120, 15, 10, 0.12);
+    backdrop-filter: blur(6px);
+    white-space: nowrap;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(180, 30, 20, 0.12);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+
+  .btn:hover::before { transform: scaleX(1); }
+
+  .btn:hover {
+    color: #fff;
+    border-color: rgba(255, 80, 60, 0.75);
+    box-shadow: 0 0 28px rgba(200, 40, 30, 0.2), inset 0 0 20px rgba(180, 30, 20, 0.07);
+    letter-spacing: 0.44em;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn.primary {
+    border-color: rgba(220, 50, 40, 0.55);
+    background: rgba(150, 20, 15, 0.18);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .corner-tl, .corner-br {
+    position: fixed;
+    width: 72px; height: 72px;
+    z-index: 2;
+    opacity: 0.22;
+  }
+  .corner-tl {
+    top: 2rem; left: 2rem;
+    border-top: 1px solid rgba(220, 60, 50, 0.9);
+    border-left: 1px solid rgba(220, 60, 50, 0.9);
+  }
+  .corner-br {
+    bottom: 2rem; right: 2rem;
+    border-bottom: 1px solid rgba(220, 60, 50, 0.9);
+    border-right: 1px solid rgba(220, 60, 50, 0.9);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+<div class="overlay"></div>
+<div class="corner-tl"></div>
+<div class="corner-br"></div>
+
+<div class="content">
+  <div class="eyebrow">Minecraft Survival Multiplayer</div>
+  <div class="title">PULSE</div>
+  <div class="subtitle">SMP</div>
+  <div class="divider"></div>
+  <div class="btn-row">
+    <a class="btn primary" href="https://discord.com/channels/1485995428947296351/1485995430469828645" target="_blank" rel="noopener">Appeal Now</a>
+    <a class="btn" href="https://discord.com/channels/1485995428947296351/1485995430469828645" target="_blank" rel="noopener">Support</a>
+    <a class="btn" href="https://discord.com/channels/1485995428947296351/1485995430469828645" target="_blank" rel="noopener">Report</a>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('rain');
+const ctx = canvas.getContext('2d');
+let W, H, drops = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  init();
+}
+
+function init() {
+  drops = [];
+  const count = Math.floor(W / 6);
+  for (let i = 0; i < count; i++) {
+    drops.push({
+      x: Math.random() * W,
+      y: Math.random() * H - H,
+      len: Math.random() * 65 + 18,
+      speed: Math.random() * 1.1 + 0.4,
+      opacity: Math.random() * 0.3 + 0.05,
+      width: Math.random() * 0.5 + 0.3
+    });
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  for (const d of drops) {
+    ctx.beginPath();
+    ctx.moveTo(d.x, d.y);
+    ctx.lineTo(d.x - d.len * 0.07, d.y + d.len);
+    ctx.strokeStyle = `rgba(220, 80, 60, ${d.opacity})`;
+    ctx.lineWidth = d.width;
+    ctx.stroke();
+    d.y += d.speed;
+    if (d.y > H + d.len) {
+      d.y = -d.len;
+      d.x = Math.random() * W;
+      d.opacity = Math.random() * 0.3 + 0.05;
+    }
+  }
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', resize);
+resize();
+draw();
+</script>
+</body>
+</html>
